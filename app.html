@@ -1,8 +1,8 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <!-- ============================================================
   CONFIGURACIÓN DE SUPABASE
-  Pega tu clave "Publishable key" (sb_publishable_...) entre las comillas
-  de SB_KEY, en lugar de PEGA_AQUI_TU_CLAVE. No toques nada más.
+  La clave ya está puesta. Si la app dice que la clave no es válida,
+  te deja pegarla directamente en la pantalla. No hace falta tocar nada aquí.
 ============================================================ -->
 <script>
 var SB_URL='https://iorsaijmjpezlafhjvuy.supabase.co';
@@ -1302,7 +1302,7 @@ var NEWS=[
 ];
 function newsSeen(k){try{return +localStorage.getItem('salon-seen-'+k)||0}catch(e){return 0}}
 function newsMark(k,v){try{localStorage.setItem('salon-seen-'+k,String(v))}catch(e){}}
-function helpUnread(){var u=curUser(),sp=u&&u.support?S.feedback.filter(function(m){return !m.reply}).length:0;return sp+NEWS.filter(function(n){return n.id>newsSeen('news')}).length+S.notices.filter(function(n){return (+n.ts||0)>newsSeen('notice')}).length}
+function helpUnread(){var u=curUser(),sp=u&&(u.support||u.role==='owner')?S.feedback.filter(function(m){return !m.reply}).length:0;return sp+NEWS.filter(function(n){return n.id>newsSeen('news')}).length+S.notices.filter(function(n){return (+n.ts||0)>newsSeen('notice')}).length}
 function waLink(p,t){var d=String(p||'').replace(/\D/g,'');if(d.length===9)d='34'+d;return d?'https://wa.me/'+d+(t?'?text='+encodeURIComponent(t):''):''}
 function formMsg(){
   var me=curUser()||{};
@@ -1350,7 +1350,7 @@ function vAyuda(){
   var wa=waLink(st.supportPhone,'Hola, soy de '+(st.name||'mi salón')+'. ');
   var html='<div class="head"><h2>Ayuda y novedades</h2><button class="btn" data-act="newMsg">Escribir un mensaje</button></div>'+
   '<div class="card"><h3 style="margin-bottom:4px">¿Tienes una duda o un comentario?</h3><p class="muted" style="margin-bottom:10px">Escríbenos desde aquí. Verás la respuesta en esta misma pantalla.'+(wa?' Si es urgente, también por WhatsApp.':'')+'</p><div class="tools"><button class="btn" data-act="newMsg">Escribir un mensaje</button>'+(wa?'<a class="btn ghost" href="'+esc(wa)+'" target="_blank" rel="noopener">WhatsApp con soporte</a>':'')+'</div>'+
-  (st.supportEmail?'<p class="muted" style="margin-top:8px">Correo de soporte: '+esc(st.supportEmail)+'</p>':'')+'</div>'+
+  (st.supportEmail?'<p class="muted" style="margin-top:8px">Correo de soporte: <a href="mailto:'+esc(st.supportEmail)+'" style="color:inherit;text-decoration:underline">'+esc(st.supportEmail)+'</a></p>':'')+'</div>'+
   '<div class="card"><h3 style="margin-bottom:6px">'+(isO?'Mensajes del salón':'Mis mensajes')+'</h3><div class="list">'+(msgs.length?msgs.map(function(m){return '<div class="row nopic" style="cursor:default"><div><div class="t">'+esc(m.text)+'</div><div class="s"><span class="pill">'+esc(kl[m.kind]||'Mensaje')+'</span><span>'+esc(shortD(m.date))+' '+esc(m.time||'')+'</span>'+(isO&&m.userName?'<span>'+esc(m.userName)+'</span>':'')+'<span class="pill '+(m.reply?'ok':'warn')+'">'+(m.reply?'Respondido':'Pendiente de respuesta')+'</span></div>'+(!m.reply&&wa&&m.userId===me.id?'<div style="margin-top:6px"><a class="btn ghost sm" href="'+esc(waLink(st.supportPhone,'Hola, soy '+(me.name||'')+' de '+(st.name||'mi salón')+'. Te he escrito en la app: '+m.text))+'" target="_blank" rel="noopener">Avisar también por WhatsApp</a></div>':'')+(isS?'<div style="margin-top:6px"><button class="btn teal sm" data-act="replyMsg" data-id="'+esc(m.id)+'">'+(m.reply?'Editar respuesta':'Responder')+'</button></div>':'')+(m.reply?'<div class="hint" style="margin-top:6px"><b>Respuesta:</b> '+esc(m.reply)+'</div>':'')+'</div></div>'}).join(''):'<p class="free">Todavía no has escrito ningún mensaje.</p>')+'</div></div>'+
   '<div class="card"><div class="head"><h3>Avisos y novedades</h3>'+(isO?'<button class="btn ghost sm" data-act="newNotice">Publicar aviso al equipo</button>':'')+'</div><div class="list" style="margin-top:6px">'+
   notes.map(function(n){return '<div class="row nopic" style="cursor:default"><div><div class="t">'+esc(n.title)+((+n.ts||0)>sT?' <span class="pill pop">Nuevo</span>':'')+'</div><div class="s"><span>'+esc(shortD(n.date))+'</span>'+(n.from?'<span>'+esc(n.from)+'</span>':'')+'</div><p style="margin-top:4px">'+esc(n.text)+'</p></div></div>'}).join('')+
@@ -2213,28 +2213,61 @@ function sbDb(sb){
 function sbGate(sb,msg){
   return new Promise(function(done){
     var app=document.getElementById('app');
-    app.innerHTML='<div class="auth"><form class="authcard" id="sbf"><span class="logo big"><img src="'+DEFLOGO+'" alt=""></span><h1>Mi Salón Pro</h1><p class="muted">Acceso del salón. Entra con el correo y la contraseña de la cuenta del salón (solo hace falta la primera vez en cada dispositivo).</p><label class="f">Correo<input id="sbe" type="email" autocomplete="username" required></label><label class="f">Contraseña<input id="sbp" type="password" autocomplete="current-password" required></label><p class="autherr" id="sberr">'+esc(msg||'')+'</p><button class="btn" type="submit">Entrar</button></form></div>';
+    app.innerHTML='<div class="auth"><form class="authcard" id="sbf"><span class="logo big"><img src="'+DEFLOGO+'" alt=""></span><h1>Mi Salón Pro</h1><p class="muted">Acceso del salón. Entra con el correo y la contraseña de la cuenta del salón (solo hace falta la primera vez en cada dispositivo).</p><label class="f">Correo<input id="sbe" type="email" autocomplete="username" required></label><label class="f">Contraseña<input id="sbp" type="password" autocomplete="current-password" required></label><p class="autherr" id="sberr">'+esc(msg||'')+'</p><button class="btn" type="submit">Entrar</button><button class="btn ghost sm" type="button" id="sbforgot" style="margin-top:10px">¿Olvidaste la contraseña?</button></form></div>';
+    document.getElementById('sbforgot').onclick=async function(){
+      var em=document.getElementById('sbe').value.trim(),er=document.getElementById('sberr');
+      if(!em){er.textContent='Escribe primero tu correo y vuelve a pulsar.';return}
+      this.disabled=true;er.textContent='Enviando…';
+      var r=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});
+      this.disabled=false;
+      if(r.error){er.textContent=/rate/i.test(r.error.message||'')?'Se han pedido demasiados correos. Espera una hora y vuelve a intentarlo.':'No se ha podido enviar el correo. Inténtalo más tarde.';return}
+      er.textContent='Listo. Si el correo es el de la cuenta del salón, te llegará un enlace. Ábrelo en este mismo dispositivo y elige una contraseña nueva. Mira también en spam.'};
     document.getElementById('sbf').onsubmit=async function(ev){ev.preventDefault();var b=ev.target.querySelector('button');b.disabled=true;
       var r=await sb.auth.signInWithPassword({email:document.getElementById('sbe').value.trim(),password:document.getElementById('sbp').value});
-      if(r.error){document.getElementById('sberr').textContent='Correo o contraseña incorrectos';b.disabled=false;return}
+      if(r.error){if(/api.?key|apikey|jwt|unauthorized/i.test(r.error.message||'')||r.error.status===401){keyBox('La clave guardada no es válida.');return}document.getElementById('sberr').textContent='Correo o contraseña incorrectos';b.disabled=false;return}
       done(r.data.session)};
+  });
+}
+function keyBox(msg){
+  var app=document.getElementById('app');
+  app.innerHTML='<div class="auth"><form class="authcard" id="kbf"><h1>Falta un paso</h1><p class="muted">'+(msg?msg+' ':'')+'En Supabase ve a Project Settings → API Keys, pulsa el botón de copiar de la «Publishable key» y pégala aquí. Solo se pide una vez en este dispositivo.</p><label class="f">Clave<input id="kbk" autocomplete="off" placeholder="sb_publishable_…" required></label><p id="kberr" class="muted"></p><button class="btn" type="submit">Guardar</button></form></div>';
+  document.getElementById('kbf').onsubmit=function(ev){ev.preventDefault();var v=document.getElementById('kbk').value.replace(/[\s'";]/g,'');
+    if(!/^(sb_publishable_|eyJ)/.test(v)){document.getElementById('kberr').textContent='Eso no parece la clave. Debe empezar por sb_publishable_';return}
+    try{localStorage.setItem('sb-key-override',v)}catch(e){}location.reload()};
+}
+function sbNewPass(sb){
+  return new Promise(function(done){
+    var app=document.getElementById('app');
+    app.innerHTML='<div class="auth"><form class="authcard" id="sbn"><span class="logo big"><img src="'+DEFLOGO+'" alt=""></span><h1>Nueva contraseña</h1><p class="muted">Elige la nueva contraseña de la cuenta del salón (mínimo 6 caracteres).</p><label class="f">Nueva contraseña<input id="sbn1" type="password" autocomplete="new-password" required></label><label class="f">Repítela<input id="sbn2" type="password" autocomplete="new-password" required></label><p class="autherr" id="sbnerr"></p><button class="btn" type="submit">Guardar y entrar</button></form></div>';
+    document.getElementById('sbn').onsubmit=async function(ev){ev.preventDefault();var a=document.getElementById('sbn1').value,b=document.getElementById('sbn2').value,er=document.getElementById('sbnerr'),bt=ev.target.querySelector('button');
+      if(a.length<6){er.textContent='Mínimo 6 caracteres.';return}
+      if(a!==b){er.textContent='Las dos contraseñas no coinciden.';return}
+      bt.disabled=true;var r=await sb.auth.updateUser({password:a});
+      if(r.error){er.textContent='No se ha podido cambiar: '+(r.error.message||'inténtalo de nuevo');bt.disabled=false;return}
+      try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+      done()};
   });
 }
 window.salonSalir=async function(){try{if(SB)await SB.auth.signOut()}catch(e){}location.reload()};
 async function init(){
   i18nStart();draw();
   U.uid=restoreSess()||null;
-  var ok=window.supabase&&SB_KEY&&SB_KEY.indexOf('PEGA_AQUI')<0;
-  if(!ok){
-    document.getElementById('app').innerHTML='<div class="auth"><div class="authcard"><h1>Falta un paso</h1><p class="muted">Esta app aún no tiene puesta la clave de Supabase. Edita el archivo en GitHub y pega tu «Publishable key» donde pone PEGA_AQUI_TU_CLAVE.</p></div></div>';
-    return;
-  }
+  try{var ov=localStorage.getItem('sb-key-override');if(ov)SB_KEY=ov}catch(e){}
+  if(!window.supabase){document.getElementById('app').innerHTML='<div class="auth"><div class="authcard"><h1>Sin conexión</h1><p class="muted">No se ha podido cargar. Comprueba internet y recarga la página.</p></div></div>';return}
+  if(!SB_KEY||!/^(sb_publishable_|eyJ)/.test(SB_KEY)){keyBox('');return}
   SB=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+  var REC=/type=recovery/.test(location.hash);
   var ses=(await SB.auth.getSession()).data.session;
-  if(!ses)ses=await sbGate(SB);
+  if(REC&&ses){await sbNewPass(SB)}
+  else if(!ses)ses=await sbGate(SB);
   SB.auth.onAuthStateChange(function(ev){if(ev==='SIGNED_OUT')location.reload()});
   dbh=sbDb(SB);U.mode='online';subscribe();
 }
+(function(){
+  var st=document.createElement('style');st.textContent='.pww{position:relative;display:block}.pww input{width:100%;padding-right:46px}.pwe{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;color:inherit;opacity:.75;font-size:18px;padding:6px 8px;cursor:pointer;line-height:1}.pwe:hover{opacity:1}';document.head.appendChild(st);
+  function enh(){var L=document.querySelectorAll('input[type=password]:not([data-eye])');for(var i=0;i<L.length;i++){(function(inp){inp.setAttribute('data-eye','1');var w=document.createElement('span');w.className='pww';inp.parentNode.insertBefore(w,inp);w.appendChild(inp);var b=document.createElement('button');b.type='button';b.className='pwe';b.setAttribute('aria-label','Ver u ocultar la contraseña');b.textContent='👁';b.onclick=function(){var v=inp.type==='password';inp.type=v?'text':'password';b.textContent=v?'🙈':'👁';inp.focus()};w.appendChild(b)})(L[i])}}
+  var t=0;new MutationObserver(function(){if(t)return;t=requestAnimationFrame(function(){t=0;enh()})}).observe(document.documentElement,{childList:true,subtree:true});enh();
+})();
 init();
 })();
 </script>
