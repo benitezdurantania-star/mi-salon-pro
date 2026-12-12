@@ -29,11 +29,21 @@ h3{font:600 1.3rem Georgia,serif;margin:44px 0 14px}
 .cta .btn{margin-top:0;min-width:210px}
 .btn.alt{background:transparent;color:var(--fg);border:1.5px solid var(--acc)}
 .btn:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.login{display:none;margin:-14px 0 30px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--card);max-width:460px}
+.login.on{display:block}
+.login label{display:block;font-weight:600;margin-bottom:8px}
+.login .row{display:flex;gap:8px;flex-wrap:wrap}
+.login input{flex:1;min-width:160px;font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);min-height:46px}
+.login input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.login .btn{margin-top:0;border:0;cursor:pointer;font:inherit;font-weight:600}
+.login p{margin:10px 0 0;color:var(--mut);font-size:.92rem;min-height:1.3em}
+.link{background:none;border:0;color:var(--acc);font:inherit;font-weight:600;text-decoration:underline;cursor:pointer;padding:12px 6px;min-height:46px}
 </style>
 <main>
 <div class="top"><span class="brand">Mi Salón Pro</span><div class="lang" id="lang"></div></div>
 <h1 id="h1"></h1><p class="lead" id="lead"></p>
 <div class="cta" id="cta"></div>
+<form class="login" id="login" autocomplete="off"><label for="code" id="lcode"></label><div class="row"><input id="code" inputmode="text" autocapitalize="none" spellcheck="false" maxlength="40"><button class="btn" type="submit" id="lgo"></button></div><p id="lmsg" role="status"></p></form>
 <div class="grid" id="demos"></div>
 <h3 id="h3"></h3><div class="steps" id="steps"></div>
 <p class="note" id="note"></p>
@@ -44,18 +54,24 @@ es:{h1:'La gestión de tu salón, sin complicaciones',lead:'Cobra, organiza la a
 ca:{h1:'La gestió del teu saló, sense complicacions',lead:'Cobra, organitza l\'agenda, controla l\'inventari i fitxa el teu equip des del mòbil, la tauleta o l\'ordinador. En español, català i English.',d1:'Demo per a l\'empresari',d1p:'Tot el negoci en una pantalla: caixa, agenda, clients, estoc, informes i equip.',d1l:['Cobrar en segons','Agenda i recordatoris','Informes i caixa del dia'],d2:'Demo per a treballadores',d2p:'Una app senzilla amb el just per al seu dia. Tu decideixes què pot veure cadascuna.',d2l:['Cobrar i fitxar','La seva agenda del dia','Inventari si l\'actives'],open:'Obre la demo',h3:'Com funciona',s:[['1','Proves la demo','Amb dades d\'exemple, sense risc.'],['2','Et preparem la teva app','Amb el teu saló, el teu equip i els teus serveis.'],['3','Les teves dades, sempre guardades','Es guarden soles i pots baixar una còpia.'],['4','Suport quan el necessitis','Escriu-nos des de la mateixa app.']],note:'Les dades de les demos són inventades. L\'app és de pagament per subscripció; si te\'n dones de baixa, abans de tancar l\'accés et lliurem una còpia de les teves dades.'},
 en:{h1:'Run your salon without the hassle',lead:'Take payments, manage the schedule, track stock and clock in your team from your phone, tablet or computer. In Español, Català and English.',d1:'Owner demo',d1p:'The whole business on one screen: till, schedule, clients, stock, reports and team.',d1l:['Take payments in seconds','Schedule and reminders','Reports and daily till'],d2:'Staff demo',d2p:'A simple app with just what they need for the day. You choose what each person can see.',d2l:['Take payments and clock in','Their schedule for the day','Stock if you turn it on'],open:'Open demo',h3:'How it works',s:[['1','Try the demo','With sample data, no risk.'],['2','We set up your app','With your salon, team and services.'],['3','Your data, always saved','Saved automatically, and you can download a copy.'],['4','Support when you need it','Write to us from inside the app.']],note:'Demo data is made up. The app is a paid subscription; if you cancel, we hand you a copy of your data before access is closed.'}};
 var WA='34625578397';
-var CTA={es:{enter:'Entrar a mi salón',ask:'Pedir acceso por WhatsApp',msg:'Hola, quiero probar Mi Salón Pro para mi salón.'},ca:{enter:'Entrar al meu saló',ask:'Demanar accés per WhatsApp',msg:'Hola, vull provar Mi Salón Pro per al meu saló.'},en:{enter:'Open my salon',ask:'Request access on WhatsApp',msg:'Hello, I would like to try Mi Salón Pro for my salon.'}};
+var CTA={es:{enter:'Ver las demos',has:'Ya soy cliente',lc:'Código de tu salón',lg:'Entrar',l0:'Escribe el código que te dio Tania.',l1:'Buscando tu salón…',l2:'No encontramos ese salón. Revisa el código o pídelo por WhatsApp.',ask:'Pedir acceso por WhatsApp',msg:'Hola, quiero probar Mi Salón Pro para mi salón.'},ca:{enter:'Veure les demos',has:'Ja soc client',lc:'Codi del teu saló',lg:'Entrar',l0:'Escriu el codi que t\'ha donat la Tania.',l1:'Cercant el teu saló…',l2:'No trobem aquest saló. Revisa el codi o demana\'l per WhatsApp.',ask:'Demanar accés per WhatsApp',msg:'Hola, vull provar Mi Salón Pro per al meu saló.'},en:{enter:'See the demos',has:'I am a client',lc:'Your salon code',lg:'Enter',l0:'Type the code Tania gave you.',l1:'Looking for your salon…',l2:'We could not find that salon. Check the code or ask for it on WhatsApp.',ask:'Request access on WhatsApp',msg:'Hello, I would like to try Mi Salón Pro for my salon.'}};
 var LINK1='https://claude.ai/artifact/NFxWrVVge1hrD2xepyufyY',LINK2='https://claude.ai/artifact/KRtFC2RemT9RgDvKviQ7A4';
 var L='es';try{L=localStorage.getItem('pres-lang')||(navigator.language||'es').slice(0,2)}catch(e){}if(!D[L])L='es';
 function e(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function draw(){var d=D[L];document.documentElement.lang=L;
  document.getElementById('h1').textContent=d.h1;document.getElementById('lead').textContent=d.lead;document.getElementById('h3').textContent=d.h3;document.getElementById('note').textContent=d.note;
  function card(t,p,l,u){return '<div class="card"><h2>'+e(t)+'</h2><p>'+e(p)+'</p><ul>'+l.map(function(x){return '<li>'+e(x)+'</li>'}).join('')+'</ul><a class="btn" href="'+u+'" target="_blank" rel="noopener">'+e(d.open)+'</a></div>'}
- var c=CTA[L];document.getElementById('cta').innerHTML='<a class="btn" href="app.html">'+e(c.enter)+'</a><a class="btn alt" href="https://wa.me/'+WA+'?text='+encodeURIComponent(c.msg)+'" target="_blank" rel="noopener">'+e(c.ask)+'</a>';
+ var c=CTA[L];document.getElementById('cta').innerHTML='<a class="btn" href="https://wa.me/'+WA+'?text='+encodeURIComponent(c.msg)+'" target="_blank" rel="noopener">'+e(c.ask)+'</a><a class="btn alt" href="#demos">'+e(c.enter)+'</a>'+'<button type="button" class="link" id="has">'+e(c.has)+'</button>';
+ document.getElementById('lcode').textContent=c.lc;document.getElementById('lgo').textContent=c.lg;document.getElementById('lmsg').textContent=c.l0;
+ document.getElementById('has').onclick=function(){var f=document.getElementById('login');f.classList.toggle('on');if(f.classList.contains('on'))document.getElementById('code').focus()};;
  document.getElementById('demos').innerHTML=card(d.d1,d.d1p,d.d1l,LINK1)+card(d.d2,d.d2p,d.d2l,LINK2);
  document.getElementById('steps').innerHTML=d.s.map(function(s){return '<div class="step"><b>'+s[0]+'</b><strong>'+e(s[1])+'</strong><br><span style="color:var(--mut)">'+e(s[2])+'</span></div>'}).join('');
  document.getElementById('lang').innerHTML=['es','ca','en'].map(function(l){return '<button aria-pressed="'+(l===L)+'" data-l="'+l+'">'+l.toUpperCase()+'</button>'}).join('')}
 document.getElementById('lang').onclick=function(ev){var l=ev.target.dataset&&ev.target.dataset.l;if(l){L=l;try{localStorage.setItem('pres-lang',l)}catch(x){}draw()}};
+document.getElementById('login').onsubmit=function(ev){ev.preventDefault();var c=CTA[L],m=document.getElementById('lmsg'),v=document.getElementById('code').value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9-]/g,'');
+ if(!v){m.textContent=c.l0;return}
+ m.textContent=c.l1;var u='salon-'+v+'.html';
+ fetch(u,{method:'HEAD',cache:'no-store'}).then(function(r){if(r.ok)location.href=u;else m.textContent=c.l2}).catch(function(){m.textContent=c.l2})};
 draw();
 </script>
 
