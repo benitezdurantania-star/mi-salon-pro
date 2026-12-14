@@ -520,6 +520,7 @@ var b=document.getElementById('clbtn'),f=document.getElementById('clform'),c=doc
 var T={es:{ph:'por ejemplo: marta27',bad:'No encontramos ese salón. Revisa el código o pídelo por WhatsApp.',empty:'Escribe el código de tu salón.',go:'Abriendo tu salón…',net:'No hemos podido comprobarlo. Inténtalo de nuevo.'},
 ca:{ph:'per exemple: marta27',bad:'No trobem aquest saló. Revisa el codi o demana\'l per WhatsApp.',empty:'Escriu el codi del teu saló.',go:'Obrint el teu saló…',net:'No hem pogut comprovar-ho. Torna-ho a provar.'},
 en:{ph:'for example: marta27',bad:'We could not find that salon. Check the code or ask for it on WhatsApp.',empty:'Enter your salon code.',go:'Opening your salon…',net:'We could not check it. Please try again.'}};
+var OWN={'tania-centre':'app.html'};
 function L(){var l=(document.documentElement.lang||'es').slice(0,2);return T[l]||T.es}
 function ph(){c.placeholder=L().ph}
 ph();
@@ -529,6 +530,7 @@ f.addEventListener('submit',function(e){
   e.preventDefault();
   var v=(c.value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9-]/g,'');
   if(!v){m.textContent=L().empty;return}
+  if(OWN[v]){m.textContent=L().go;location.href=OWN[v];return}
   var u='salon-'+v+'.html';
   fetch(u,{method:'HEAD',cache:'no-store'}).then(function(r){
     if(r.ok){m.textContent=L().go;location.href=u}else{m.textContent=L().bad}
